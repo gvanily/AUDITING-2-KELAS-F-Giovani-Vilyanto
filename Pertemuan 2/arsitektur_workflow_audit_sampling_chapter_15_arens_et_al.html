@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Workflow Audit Sampling — Chapter 15 Arens et al.</title>
+  <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts sesuai desain sistem -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- KaTeX untuk merender notasi matematika ($n$, $SER$, $CUER \le TER$) dengan rapi -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0c1214',
+            surfaceLow: '#111a1e',
+            surface: '#152024',
+            surfaceHigh: '#1c2a30',
+            onSurface: '#edf3f5',
+            onSurfaceVar: '#94a8b0',
+            outline: '#38515c',
+            outlineVar: '#213138',
+            primary: '#63c7d6',
+            onPrimary: '#081214',
+            tertiary: '#87d69b',
+            warning: '#e8b954',
+            error: '#f27474',
+          },
+          fontFamily: {
+            headline: ['"Instrument Sans"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Geist Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0c1214;
+      color: #edf3f5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Garis penghubung antar layer */
+    .connector-line {
+      width: 2px;
+      height: 24px;
+      background: linear-gradient(to bottom, #38515c, #63c7d6);
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-primary selection:text-onPrimary pb-16">
+
+  <!-- Top Header Bar -->
+  <header class="border-b border-outlineVar bg-surfaceLow/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2 rounded-lg bg-primary/10 border border-primary/30 text-primary shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-primary block">Chapter 15 • Arens et al.</span>
+          <h1 class="font-headline text-lg sm:text-xl font-bold text-onSurface leading-tight">
+            Arsitektur Workflow Audit Sampling
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span class="px-3 py-1 rounded-full bg-surfaceHigh border border-outlineVar font-mono text-xs text-onSurfaceVar">
+          Entitas: <strong class="text-onSurface">PT Sol Surya Kencana</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+    
+    <!-- Subtitle & Context Banner -->
+    <div class="mb-8 p-4 sm:p-5 rounded-xl bg-surfaceLow border border-outlineVar flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <p class="text-sm sm:text-base text-onSurface font-medium">
+          Simulasi Pengujian Pengendalian & Pengujian Substantif atas Transaksi
+        </p>
+        <p class="text-xs sm:text-sm text-onSurfaceVar mt-1">
+          Populasi: <span class="font-mono text-primary">15.000</span> Faktur Penjualan (<em>Sales Invoice</em>) bernomor urut tercetak.
+        </p>
+      </div>
+      <!-- Attribute Selector Tabs untuk Simulasi Interaktif -->
+      <div class="flex bg-bg p-1 rounded-lg border border-outlineVar shrink-0" role="tablist">
+        <button id="tab-attr-1" onclick="selectAttribute(1)" class="px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all bg-primary text-onPrimary cursor-pointer">
+          Atribut 1 (Kredit)
+        </button>
+        <button id="tab-attr-2" onclick="selectAttribute(2)" class="px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all text-onSurfaceVar hover:text-onSurface cursor-pointer">
+          Atribut 2 (Dokumen)
+        </button>
+      </div>
+    </div>
+
+    <!-- Workflow Pipeline -->
+    <div class="space-y-0">
+
+      <!-- LAYER 1 -->
+      <section class="bg-surface border border-outlineVar rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-lg">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-primary/15 text-primary font-mono text-xs font-bold flex items-center justify-center border border-primary/30">01</span>
+            <h2 class="font-headline text-lg sm:text-xl font-semibold text-onSurface">
+              Layer 1: Parameter Input & Risk Assessment
+            </h2>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded bg-surfaceHigh text-primary border border-outlineVar self-start sm:self-auto">
+            Fase I — Perencanaan
+          </span>
+        </div>
+
+        <p class="text-sm text-onSurfaceVar mb-4">
+          Penetapan parameter audit awal untuk populasi <strong class="text-onSurface font-mono">15.000</strong> faktur penjualan dengan unit sampling berupa <strong>Faktur Penjualan (<em>Sales Invoice</em>)</strong> bernomor urut tercetak:
+        </p>
+
+        <!-- Grid Perbandingan Atribut -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Card Atribut 1 -->
+          <div id="card-attr-1" onclick="selectAttribute(1)" class="p-4 rounded-lg bg-surfaceLow border-2 border-primary/70 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-headline font-semibold text-sm text-onSurface">Atribut 1: Otorisasi Kredit</span>
+              <span id="badge-active-1" class="font-mono text-[10px] px-2 py-0.5 rounded bg-primary/20 text-primary">AKTIF DI SIMULATOR</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">ARO</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">10%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">TER</div>
+                <div class="font-mono text-sm font-semibold text-primary">8%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">EPER</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">2%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">Presisi</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">6%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Atribut 2 -->
+          <div id="card-attr-2" onclick="selectAttribute(2)" class="p-4 rounded-lg bg-surfaceLow border border-outlineVar hover:border-outline transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-headline font-semibold text-sm text-onSurface">Atribut 2: Verifikasi Dokumen & Surat Jalan</span>
+              <span id="badge-active-2" class="hidden font-mono text-[10px] px-2 py-0.5 rounded bg-primary/20 text-primary">AKTIF DI SIMULATOR</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">ARO</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">5%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">TER</div>
+                <div class="font-mono text-sm font-semibold text-primary">4%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">EPER</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">1%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">Presisi</div>
+                <div class="font-mono text-sm font-semibold text-onSurface">3%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connector 1 -> 2 -->
+      <div class="connector-line"></div>
+
+      <!-- LAYER 2 -->
+      <section class="bg-surface border border-outlineVar rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-lg">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-warning"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-warning/15 text-warning font-mono text-xs font-bold flex items-center justify-center border border-warning/30">02</span>
+            <h2 class="font-headline text-lg sm:text-xl font-semibold text-onSurface">
+              Layer 2: Selection & Execution Engine
+            </h2>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded bg-surfaceHigh text-warning border border-outlineVar self-start sm:self-auto">
+            Fase II — Pelaksanaan
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Penarikan Sampel -->
+          <div class="lg:col-span-5 p-4 rounded-lg bg-surfaceLow border border-outlineVar flex flex-col justify-between">
+            <div>
+              <h3 class="font-headline text-sm font-semibold text-onSurface flex items-center gap-2 mb-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-warning"></i>
+                Penarikan Sampel Statistis ($n$)
+              </h3>
+              <p class="text-xs sm:text-sm text-onSurfaceVar leading-relaxed">
+                Penentuan ukuran sampel ($n$) berdasarkan tabel atribut Arens. <strong>Atribut 2</strong> menuntut ukuran sampel ($n$) lebih besar dibanding Atribut 1 karena tingkat <em>ARO</em> (5%) dan <em>TER</em> (4%) yang lebih ketat.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-outlineVar flex items-center justify-between font-mono text-xs">
+              <span class="text-onSurfaceVar">Ukuran Sampel Tabel (<span id="label-attr-n">Atribut 1</span>):</span>
+              <span id="sample-size-badge" class="px-2.5 py-1 rounded bg-warning/15 text-warning font-bold">n = 88</span>
+            </div>
+          </div>
+
+          <!-- Arah Pengujian Visual -->
+          <div class="lg:col-span-7 p-4 rounded-lg bg-surfaceLow border border-outlineVar space-y-3">
+            <h3 class="font-headline text-sm font-semibold text-onSurface flex items-center gap-2">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-warning"></i>
+              Arah Pengujian Audit (Audit Direction)
+            </h3>
+
+            <!-- Vouching -->
+            <div class="p-3 rounded-lg bg-surface border border-outlineVar">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono mb-1">
+                <span class="px-2 py-0.5 rounded bg-primary/15 text-primary font-semibold">VOUCHING</span>
+                <span class="text-onSurface">Faktur Penjualan</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-warning"></i>
+                <span class="text-onSurface">Dokumen Pendukung</span>
+              </div>
+              <p class="text-xs text-onSurfaceVar">
+                Menguji asersi <strong><em>Occurrence</em></strong> (Keterjadian) & <strong><em>Accuracy</em></strong> (Keakuratan).
+              </p>
+            </div>
+
+            <!-- Tracing -->
+            <div class="p-3 rounded-lg bg-surface border border-outlineVar">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono mb-1">
+                <span class="px-2 py-0.5 rounded bg-tertiary/15 text-tertiary font-semibold">TRACING</span>
+                <span class="text-onSurface">Surat Jalan</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-warning"></i>
+                <span class="text-onSurface">Faktur & Jurnal Penjualan</span>
+              </div>
+              <p class="text-xs text-onSurfaceVar">
+                Menguji asersi <strong><em>Completeness</em></strong> (Kelengkapan pencatatan transaksi).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connector 2 -> 3 -->
+      <div class="connector-line"></div>
+
+      <!-- LAYER 3 -->
+      <section class="bg-surface border border-outlineVar rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-lg">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-tertiary"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-tertiary/15 text-tertiary font-mono text-xs font-bold flex items-center justify-center border border-tertiary/30">03</span>
+            <h2 class="font-headline text-lg sm:text-xl font-semibold text-onSurface">
+              Layer 3: Evaluation & Exception Analysis Engine
+            </h2>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded bg-surfaceHigh text-tertiary border border-outlineVar self-start sm:self-auto">
+            Fase III — Evaluasi
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-6 space-y-2 text-sm text-onSurfaceVar">
+            <p>
+              <strong class="text-onSurface">1. Pemeriksaan Deviasi:</strong> Identifikasi jumlah penyimpangan ($d$) pada Atribut 1 maupun Atribut 2.
+            </p>
+            <p>
+              <strong class="text-onSurface">2. Perhitungan Statistik:</strong> Menghitung tingkat penyimpangan sampel ($SER = d / n$) dan menetapkan batas atas tingkat penyimpangan terhitung ($CUER$) berdasarkan tabel evaluasi atribut.
+            </p>
+          </div>
+
+          <!-- Interactive Exception Simulator Box -->
+          <div class="md:col-span-6 p-4 rounded-xl bg-surfaceLow border border-outlineVar space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="deviation-slider" class="font-mono text-xs text-onSurface font-medium">
+                Simulasi Jumlah Deviasi ($d$):
+              </label>
+              <span id="deviation-count-display" class="font-mono text-sm font-bold text-primary px-2 py-0.5 rounded bg-primary/10">
+                d = 1 deviasi
+              </span>
+            </div>
+            <input id="deviation-slider" type="range" min="0" max="6" step="1" value="1"
+              class="w-full h-2 bg-surfaceHigh rounded-lg appearance-none cursor-pointer accent-primary">
+            
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">SER ($d/n$)</div>
+                <div id="ser-value" class="font-mono text-sm font-bold text-onSurface">1.14%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">CUER (Est.)</div>
+                <div id="cuer-value" class="font-mono text-sm font-bold text-tertiary">4.40%</div>
+              </div>
+              <div class="p-2 rounded bg-surface border border-outlineVar">
+                <div class="font-mono text-[10px] text-onSurfaceVar">Batas TER</div>
+                <div id="ter-value" class="font-mono text-sm font-bold text-primary">8.00%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connector 3 -> 4 -->
+      <div class="connector-line"></div>
+
+      <!-- LAYER 4 -->
+      <section class="bg-surface border border-outlineVar rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-lg">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-error"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-error/15 text-error font-mono text-xs font-bold flex items-center justify-center border border-error/30">04</span>
+            <h2 class="font-headline text-lg sm:text-xl font-semibold text-onSurface">
+              Layer 4: Decision & Feedback Loop
+            </h2>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 rounded bg-surfaceHigh text-error border border-outlineVar self-start sm:self-auto">
+            Evaluasi Akhir
+          </span>
+        </div>
+
+        <!-- Decision Gate Banner -->
+        <div class="p-3.5 rounded-lg bg-surfaceLow border border-outlineVar mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-sm text-onSurface font-medium">
+            Evaluasi Ambang Batas Statistik: <span class="font-mono text-primary">Apakah $CUER \le TER$?</span>
+          </div>
+          <div id="decision-formula-status" class="font-mono text-xs px-3 py-1 rounded-full bg-tertiary/15 text-tertiary border border-tertiary/40 font-semibold self-start sm:self-auto">
+            4.40% ≤ 8.00% (TERPENUHI)
+          </div>
+        </div>
+
+        <!-- Two Decision Branches -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Branch A: Accept -->
+          <div id="branch-accept" class="p-4 rounded-xl border-2 border-tertiary bg-tertiary/10 transition-all duration-300">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-tertiary flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                Kondisi A: $CUER \le TER$ (Terima)
+              </span>
+              <span id="badge-branch-a" class="font-mono text-[10px] px-2 py-0.5 rounded bg-tertiary text-onPrimary font-bold">KEPUTUSAN AKTIF</span>
+            </div>
+            <p class="text-xs sm:text-sm text-onSurface leading-relaxed">
+              Pengendalian internal efektif, <em>Control Risk</em> rendah/moderat, dan auditor dapat melakukan efisiensi pengujian substantif rinci saldo.
+            </p>
+          </div>
+
+          <!-- Branch B: Reject / Loop -->
+          <div id="branch-reject" class="p-4 rounded-xl border border-outlineVar bg-surfaceLow opacity-60 transition-all duration-300">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-error flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Kondisi B: $CUER > TER$ (Tolak / Loop)
+              </span>
+              <span id="badge-branch-b" class="hidden font-mono text-[10px] px-2 py-0.5 rounded bg-error text-onPrimary font-bold">KEPUTUSAN AKTIF</span>
+            </div>
+            <p class="text-xs sm:text-sm text-onSurfaceVar leading-relaxed">
+              Perluas ukuran sampel (kembali ke Layer 2), tingkatkan penilaian <em>Control Risk</em> ke maksimum, dan perluas pengujian substantif.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // Render rumus matematika menggunakan KaTeX setelah DOM siap
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ]
+        });
+      }
+    });
+
+    // Data parameter atribut berdasarkan Chapter 15 Arens et al.
+    // CUER simulasi mengacu pada tabel evaluasi atribut standar untuk n=88 (ARO 10%) dan n=156 (ARO 5%)
+    const attributesData = {
+      1: {
+        name: "Atribut 1",
+        aro: 10,
+        ter: 8.0,
+        eper: 2.0,
+        n: 88,
+        cuerLookup: [2.6, 4.4, 6.0, 7.5, 9.0, 10.5, 11.9] // d = 0..6
+      },
+      2: {
+        name: "Atribut 2",
+        aro: 5,
+        ter: 4.0,
+        eper: 1.0,
+        n: 156,
+        cuerLookup: [1.9, 3.0, 4.0, 5.0, 5.9, 6.8, 7.7] // d = 0..6 (d=2 tepat 4.0% atau batas)
+      }
+    };
+
+    let activeAttr = 1;
+
+    // Elemen DOM
+    const slider = document.getElementById('deviation-slider');
+    const devDisplay = document.getElementById('deviation-count-display');
+    const serVal = document.getElementById('ser-value');
+    const cuerVal = document.getElementById('cuer-value');
+    const terVal = document.getElementById('ter-value');
+    const decisionStatus = document.getElementById('decision-formula-status');
+    const branchAccept = document.getElementById('branch-accept');
+    const branchReject = document.getElementById('branch-reject');
+    const badgeBranchA = document.getElementById('badge-branch-a');
+    const badgeBranchB = document.getElementById('badge-branch-b');
+
+    function selectAttribute(attrId) {
+      activeAttr = attrId;
+      const data = attributesData[attrId];
+
+      // Update Tab & Card styling
+      const tab1 = document.getElementById('tab-attr-1');
+      const tab2 = document.getElementById('tab-attr-2');
+      const card1 = document.getElementById('card-attr-1');
+      const card2 = document.getElementById('card-attr-2');
+      const badge1 = document.getElementById('badge-active-1');
+      const badge2 = document.getElementById('badge-active-2');
+
+      if (attrId === 1) {
+        tab1.className = "px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all bg-primary text-onPrimary cursor-pointer";
+        tab2.className = "px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all text-onSurfaceVar hover:text-onSurface cursor-pointer";
+        card1.className = "p-4 rounded-lg bg-surfaceLow border-2 border-primary/70 transition-all cursor-pointer";
+        card2.className = "p-4 rounded-lg bg-surfaceLow border border-outlineVar hover:border-outline transition-all cursor-pointer";
+        badge1.classList.remove('hidden');
+        badge2.classList.add('hidden');
+      } else {
+        tab2.className = "px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all bg-primary text-onPrimary cursor-pointer";
+        tab1.className = "px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-all text-onSurfaceVar hover:text-onSurface cursor-pointer";
+        card2.className = "p-4 rounded-lg bg-surfaceLow border-2 border-primary/70 transition-all cursor-pointer";
+        card1.className = "p-4 rounded-lg bg-surfaceLow border border-outlineVar hover:border-outline transition-all cursor-pointer";
+        badge2.classList.remove('hidden');
+        badge1.classList.add('hidden');
+      }
+
+      // Update Layer 2 info
+      document.getElementById('label-attr-n').textContent = data.name;
+      document.getElementById('sample-size-badge').textContent = `n = ${data.n}`;
+
+      // Recalculate simulation
+      updateSimulation();
+    }
+
+    function updateSimulation() {
+      const data = attributesData[activeAttr];
+      const d = parseInt(slider.value, 10);
+      const ser = (d / data.n) * 100;
+      const cuer = data.cuerLookup[d];
+      const ter = data.ter;
+
+      devDisplay.textContent = `d = ${d} deviasi`;
+      serVal.textContent = `${ser.toFixed(2)}%`;
+      cuerVal.textContent = `${cuer.toFixed(2)}%`;
+      terVal.textContent = `${ter.toFixed(2)}%`;
+
+      // Evaluasi Kondisi CUER <= TER
+      const isAccepted = cuer <= ter;
+
+      if (isAccepted) {
+        cuerVal.className = "font-mono text-sm font-bold text-tertiary";
+        decisionStatus.className = "font-mono text-xs px-3 py-1 rounded-full bg-tertiary/15 text-tertiary border border-tertiary/40 font-semibold self-start sm:self-auto";
+        decisionStatus.textContent = `${cuer.toFixed(2)}% ≤ ${ter.toFixed(2)}% (TERIMA)`;
+
+        branchAccept.className = "p-4 rounded-xl border-2 border-tertiary bg-tertiary/10 transition-all duration-300";
+        branchReject.className = "p-4 rounded-xl border border-outlineVar bg-surfaceLow opacity-55 transition-all duration-300";
+        badgeBranchA.classList.remove('hidden');
+        badgeBranchB.classList.add('hidden');
+      } else {
+        cuerVal.className = "font-mono text-sm font-bold text-error";
+        decisionStatus.className = "font-mono text-xs px-3 py-1 rounded-full bg-error/15 text-error border border-error/40 font-semibold self-start sm:self-auto";
+        decisionStatus.textContent = `${cuer.toFixed(2)}% > ${ter.toFixed(2)}% (TOLAK / LOOP)`;
+
+        branchReject.className = "p-4 rounded-xl border-2 border-error bg-error/10 transition-all duration-300";
+        branchAccept.className = "p-4 rounded-xl border border-outlineVar bg-surfaceLow opacity-55 transition-all duration-300";
+        badgeBranchB.classList.remove('hidden');
+        badgeBranchA.classList.add('hidden');
+      }
+    }
+
+    slider.addEventListener('input', updateSimulation);
+
+    // Inisialisasi awal
+    updateSimulation();
+  </script>
+</body>
+</html>
