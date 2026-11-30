@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Mesin Audit Siklus Penjualan - Arens Bab 14 & KKP C.100</title>
+  <style>
+    :root {
+      --bg-main: #0b0e14;
+      --bg-panel: #131822;
+      --bg-card: #1a2230;
+      --border-color: #2b384e;
+      --text-main: #e6edf3;
+      --text-muted: #8b9bb4;
+      --accent-blue: #388bfd;
+      --accent-green: #2ea043;
+      --accent-yellow: #d29922;
+      --accent-red: #f85149;
+      --accent-cyan: #39c5cf;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header Nav */
+    header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .header-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Canvas Panel */
+    .canvas-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .svg-container {
+      width: 100%;
+      background: #090c10;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+      font-family: var(--font-mono);
+    }
+
+    /* Sample Selector Buttons */
+    .sample-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sample {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .btn-sample:hover {
+      border-color: var(--accent-blue);
+      background: #202b3d;
+    }
+
+    .btn-sample.active {
+      background: #1f6feb;
+      border-color: #58a6ff;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* AJE Checklist */
+    .aje-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .aje-item:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .aje-item input[type="checkbox"] {
+      margin-top: 3px;
+      cursor: pointer;
+      accent-color: var(--accent-green);
+    }
+
+    .aje-info {
+      flex: 1;
+    }
+
+    .aje-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .aje-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Telemetry Display */
+    .telemetry-screen {
+      background: #06090e;
+      border: 1px solid #1e2633;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed #17202d;
+      padding-bottom: 4px;
+    }
+
+    .telemetry-label {
+      color: var(--text-muted);
+    }
+
+    .telemetry-val {
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .val-alert {
+      color: var(--accent-red);
+    }
+
+    .val-ok {
+      color: var(--accent-green);
+    }
+
+    /* Status Bar Animation */
+    .carriage-trans {
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .needle-trans {
+      transition: transform 0.5s ease-out;
+      transform-origin: 60px 60px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>THE AUDIT CALIBRATION RIG: SIKLUS PENJUALAN</h1>
+      <p>REF: ARENS &amp; BEASLEY BAB 14 / KKP PT MITRA DISTRIBUSI ELEKTRIKA (C.100)</p>
+    </div>
+    <div id="auditOpinionBadge" class="badge-status">OPINI: ADVERSE (TIDAK WAJAR)</div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="dashboard-grid">
+
+    <!-- Left: Rig SVG Visualizer -->
+    <div class="canvas-panel">
+      <div class="svg-container">
+        <svg id="rigSvg" viewBox="0 0 960 620">
+          <defs>
+            <linearGradient id="basePlateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1c212a" />
+              <stop offset="100%" stop-color="#101318" />
+            </linearGradient>
+            <linearGradient id="dialGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#cdd6e0" />
+            </linearGradient>
+            <filter id="shadowGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.6"/>
+            </filter>
+          </defs>
+
+          <!-- Landasan Mesin Isometrik -->
+          <g id="baseStructure" transform="translate(0, 30)">
+            <ellipse cx="480" cy="540" rx="360" ry="80" fill="#080a0d" />
+            <polygon points="480,310 820,440 480,560 140,440" fill="url(#basePlateGrad)" stroke="#303b4b" stroke-width="2" />
+            <polygon points="480,325 798,440 480,545 162,440" fill="none" stroke="#222a36" stroke-width="3" />
+            
+            <!-- Pilar Penopang Gantry -->
+            <path d="M 230,395 L 250,385 L 250,160 L 230,170 Z" fill="#586578" />
+            <path d="M 250,385 L 265,392 L 265,167 L 250,160 Z" fill="#3a4452" />
+            
+            <path d="M 700,385 L 720,395 L 720,170 L 700,160 Z" fill="#586578" />
+            <path d="M 720,395 L 735,388 L 735,163 L 720,170 Z" fill="#3a4452" />
+
+            <!-- Dual Guide Rails (Rel Transversal) -->
+            <path d="M 245,190 L 710,190 L 710,202 L 245,202 Z" fill="#333c4a" stroke="#4c5a6f" stroke-width="1.2" />
+            <path d="M 235,225 L 700,225 L 700,239 L 235,239 Z" fill="#414d5e" stroke="#63748d" stroke-width="1.2" />
+
+            <!-- Gerbong Vouching (Arah Kiri: Jurnal -> Dokumen) -->
+            <g id="vouchingCarriage" class="carriage-trans" transform="translate(320, 195)">
+              <polygon points="0,0 60,-25 75,-18 15,7" fill="#f0883e" stroke="#8c440a" stroke-width="1.5" />
+              <path d="M 0,0 L 15,7 L 15,45 L 0,38 Z" fill="#b35711" />
+              <path d="M 15,7 L 75,-18 L 75,20 L 15,45 Z" fill="#753504" />
+              <!-- Tabung Lensa Optik -->
+              <cylinder cx="35" cy="65" />
+              <path d="M 25,40 L 45,32 L 45,85 L 25,93 Z" fill="#e3b341" stroke="#876510" stroke-width="1" />
+              <ellipse cx="35" cy="88" rx="12" ry="6" fill="#388bfd" opacity="0.9" />
+              <text x="35" y="-12" text-anchor="middle" font-size="9" font-weight="700" fill="#f0883e" font-family="monospace">VOUCHING CARRIAGE</text>
+            </g>
+
+            <!-- Gerbong Tracing (Arah Kanan: Dokumen -> Jurnal) -->
+            <g id="tracingProbe" class="carriage-trans" transform="translate(560, 205)">
+              <polygon points="0,0 55,-22 70,-15 15,7" fill="#388bfd" stroke="#104aa8" stroke-width="1.5" />
+              <path d="M 0,0 L 15,7 L 15,42 L 0,35 Z" fill="#1f6feb" />
+              <path d="M 15,7 L 70,-15 L 70,22 L 15,42 Z" fill="#0d419d" />
+              <!-- Stylus Pin Penelusur Urutan Dokumen -->
+              <line x1="35" y1="42" x2="35" y2="105" stroke="#f0f6fc" stroke-width="3" stroke-linecap="round" />
+              <polygon points="35,115 30,103 40,103" fill="#f0f6fc" />
+              <text x="35" y="-10" text-anchor="middle" font-size="9" font-weight="700" fill="#79c0ff" font-family="monospace">TRACING PROBE</text>
+            </g>
+
+            <!-- Modul Uji Tengah: Akurasi Vernier & FOB Cutoff Gate -->
+            <g id="centerTestModule" transform="translate(420, 390)">
+              <!-- Meja Modul -->
+              <polygon points="0,0 120,-50 160,-30 40,20" fill="#252d3a" stroke="#3d495c" stroke-width="1.5" />
+              <path d="M 0,0 L 40,20 L 40,55 L 0,35 Z" fill="#181d26" />
+              <path d="M 40,20 L 160,-30 L 160,5 L 40,55 Z" fill="#12161d" />
+
+              <!-- Rahang Mikrometer Harga S-02 -->
+              <line id="vernierJaw" x1="20" y1="5" x2="60" y2="-12" stroke="#d29922" stroke-width="6" stroke-linecap="round" />
+              
+              <!-- Gerbang FOB Cutoff S-05 -->
+              <g id="fobGateVisual" transform="translate(90, -35)">
+                <rect x="0" y="0" width="30" height="35" rx="3" fill="#f85149" stroke="#b62324" stroke-width="1.5" />
+                <text x="15" y="22" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="monospace">FOB</text>
+              </g>
+
+              <text x="75" y="42" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8b9bb4" font-family="monospace">MATCHING &amp; CUTOFF JIG</text>
+            </g>
+
+            <!-- Corong Fraud WO-04 -->
+            <g transform="translate(300, 430)">
+              <ellipse cx="20" cy="10" rx="22" ry="11" fill="#0d1117" stroke="#ff7b72" stroke-width="1.5" />
+              <path d="M 2,10 L 10,40 L 30,40 L 38,10" fill="#21262d" stroke="#ff7b72" stroke-width="1" />
+              <text x="20" y="55" text-anchor="middle" font-size="8" fill="#ff7b72" font-family="monospace">FRAUD TRAP (WO-04)</text>
+            </g>
+
+            <!-- Asset Badge -->
+            <polygon points="410,550 550,495 550,515 410,570" fill="#c99738" stroke="#876510" stroke-width="1" />
+            <text x="480" y="538" text-anchor="middle" font-size="8" font-weight="700" fill="#151205" font-family="monospace" transform="rotate(-21, 480, 538)">PT MDE: C.100 / SA 320</text>
+          </g>
+
+          <!-- Instrument Manometer Bourdon Tube (Kiri Atas) -->
+          <g id="manometerGroup" transform="translate(50, 40)" filter="url(#shadowGlow)">
+            <!-- Bracket Tiang -->
+            <rect x="52" y="112" width="16" height="40" fill="#303b4b" stroke="#161b22" stroke-width="1" />
+            
+            <!-- Dial Casing Bulat -->
+            <circle cx="60" cy="60" r="56" fill="#121720" stroke="#48566b" stroke-width="3" />
+            <circle cx="60" cy="60" r="49" fill="url(#dialGrad)" stroke="#22272e" stroke-width="1" />
+
+            <!-- Skala Busur Warna: Hijau (<=350M), Kuning (350M-500M), Merah (>500M) -->
+            <!-- Hijau: 0 s.d 350M -->
+            <path d="M 27,80 A 42 42 0 0 1 50,20" fill="none" stroke="#2ea043" stroke-width="7" />
+            <!-- Kuning: 350M s.d 500M (TE ke PM) -->
+            <path d="M 50,20 A 42 42 0 0 1 78,24" fill="none" stroke="#d29922" stroke-width="7" />
+            <!-- Merah: > 500M (Adverse Zone) -->
+            <path d="M 78,24 A 42 42 0 0 1 96,75" fill="none" stroke="#cf222e" stroke-width="7" />
+
+            <!-- Label Tanda Skala -->
+            <text x="24" y="94" font-size="7.5" font-weight="700" fill="#0969da" font-family="monospace">0</text>
+            <text x="44" y="15" font-size="7.5" font-weight="700" fill="#2da44e" font-family="monospace">TE:350M</text>
+            <text x="78" y="18" font-size="7.5" font-weight="700" fill="#bf8700" font-family="monospace">PM:500M</text>
+            <text x="96" y="88" font-size="7.5" font-weight="700" fill="#cf222e" font-family="monospace">1.000M</text>
+
+            <!-- Jarum Manometer Dinamis -->
+            <g id="needleContainer" class="needle-trans" style="transform: rotate(120deg);">
+              <line x1="60" y1="60" x2="60" y2="20" stroke="#cf222e" stroke-width="3" stroke-linecap="round" />
+              <circle cx="60" cy="60" r="5" fill="#1b1f24" stroke="#cf222e" stroke-width="2" />
+            </g>
+
+            <rect x="25" y="78" width="70" height="15" rx="3" fill="#0d1117" opacity="0.9" />
+            <text id="gaugeReadout" x="60" y="89" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f85149" font-family="monospace">Rp 900M</text>
+            <text x="60" y="105" text-anchor="middle" font-size="7.5" font-weight="700" fill="#57606a" font-family="monospace">MATERIALITY GAUGE</text>
+          </g>
+
+          <!-- Label Interaktif Informasi Transaksi Terpilih -->
+          <g id="sampleDetailOverlay" transform="translate(380, 50)">
+            <rect x="0" y="0" width="380" height="60" rx="5" fill="#0d1117" stroke="#303b4b" stroke-width="1.2" />
+            <text id="overlaySampleCode" x="14" y="22" font-size="11" font-weight="700" fill="#58a6ff" font-family="monospace">SAMPEL TERPILIH: S-03 (PT CIPTA KREASI)</text>
+            <text id="overlayAuditObjective" x="14" y="38" font-size="9.5" fill="#8b9bb4" font-family="monospace">ASERSI: OCCURRENCE (KETERJADIAN) - ARENS CH.14</text>
+            <text id="overlayFinding" x="14" y="52" font-size="9.5" font-weight="700" fill="#f85149" font-family="monospace">TEMUAN: FAKTUR PENJUALAN TANPA SURAT JALAN (FIKTIF)</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Telemetri Kertas Kerja -->
+      <div class="telemetry-screen">
+        <div class="telemetry-row">
+          <span class="telemetry-label">PERUSAHAAN:</span>
+          <span class="telemetry-val">PT MITRA DISTRIBUSI ELEKTRIKA</span>
+          <span class="telemetry-label">PERIODE:</span>
+          <span class="telemetry-val">31 DESEMBER 2023</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">PLANNING MATERIALITY (PM):</span>
+          <span class="telemetry-val">Rp 500.000.000,-</span>
+          <span class="telemetry-label">TOLERABLE ERROR (TE):</span>
+          <span class="telemetry-val">Rp 350.000.000,-</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="telemetry-label">SALAH SAJI BELUM DIKOREKSI:</span>
+          <span id="telemetryErrorTotal" class="telemetry-val val-alert">Rp 900.000.000,-</span>
+          <span class="telemetry-label">STATUS AMBANG SA 320:</span>
+          <span id="telemetryThresholdStatus" class="telemetry-val val-alert">&gt; PM (ZONA TIDAK WAJAR)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Control Deck & AJE Simulator -->
+    <div class="controls-panel">
+
+      <!-- Sample Selector Card -->
+      <div class="card">
+        <h2>1. Inspeksi Sampel Transaksi (STOT &amp; TOC)</h2>
+        <div class="sample-btn-group">
+          <button class="btn-sample" onclick="selectSample('S-01')">S-01 (Normal)</button>
+          <button class="btn-sample" onclick="selectSample('S-02')">S-02 (Harga)</button>
+          <button class="btn-sample active" onclick="selectSample('S-03')">S-03 (Fiktif)</button>
+          <button class="btn-sample" onclick="selectSample('S-04')">S-04 (Otorisasi)</button>
+          <button class="btn-sample" onclick="selectSample('S-05')">S-05 (Cutoff)</button>
+          <button class="btn-sample" onclick="selectSample('WO-04')">WO-04 (Fraud)</button>
+        </div>
+        <div id="sampleDescriptionBox" style="font-size: 11.5px; color: var(--text-muted); background: #0b0e14; padding: 10px; border-radius: 4px; border: 1px solid #1e2633;">
+          <strong>INV-10443 (Rp 310 Juta):</strong> Dicatat pada jurnal penjualan tetapi tidak ditemukan fisik Surat Jalan (Bill of Lading). Prosedur Vouching membuktikan pengiriman fiktif sebelum akhir tahun.
+        </div>
+      </div>
+
+      <!-- AJE Simulation Card -->
+      <div class="card">
+        <h2>2. Usulan Penyesuaian Audit (Proposed AJE)</h2>
+        
+        <label class="aje-item">
+          <input type="checkbox" id="checkAje01" onchange="calculateMisstatements()">
+          <div class="aje-info">
+            <div class="aje-title">
+              <span>AJE-01: Koreksi Harga (S-02)</span>
+              <span style="color:var(--accent-yellow)">-Rp 70M</span>
+            </div>
+            <div class="aje-desc">(Dr) Penjualan Rp 70M / (Cr) Piutang Usaha Rp 70M</div>
+          </div>
+        </label>
+
+        <label class="aje-item">
+          <input type="checkbox" id="checkAje02" onchange="calculateMisstatements()">
+          <div class="aje-info">
+            <div class="aje-title">
+              <span>AJE-02: Eliminasi Penjualan Fiktif (S-03)</span>
+              <span style="color:var(--accent-red)">-Rp 310M</span>
+            </div>
+            <div class="aje-desc">(Dr) Penjualan Rp 310M / (Cr) Piutang Usaha Rp 310M</div>
+          </div>
+        </label>
+
+        <label class="aje-item">
+          <input type="checkbox" id="checkAje03" onchange="calculateMisstatements()">
+          <div class="aje-info">
+            <div class="aje-title">
+              <span>AJE-03: Pisah Batas FOB Destination (S-05)</span>
+              <span style="color:var(--accent-red)">-Rp 520M</span>
+            </div>
+            <div class="aje-desc">(Dr) Penjualan Rp 520M / (Cr) Piutang Rp 520M &amp; Pulihkan Persediaan Rp 364M</div>
+          </div>
+        </label>
+
+        <label class="aje-item">
+          <input type="checkbox" id="checkAje04" onchange="calculateMisstatements()">
+          <div class="aje-info">
+            <div class="aje-title">
+              <span>AJE-04: Fraud Reklasifikasi Kasir (WO-04)</span>
+              <span style="color:var(--accent-cyan)">Reklasifikasi</span>
+            </div>
+            <div class="aje-desc">(Dr) Piutang Tuntutan Kasir Rp 125M / (Cr) Beban Kerugian Piutang Rp 125M</div>
+          </div>
+        </label>
+
+        <button onclick="toggleAllAJE(true)" class="btn-sample" style="width: 100%; margin-top: 6px; background: #238636; color: #fff; font-weight: bold;">
+          TERAPKAN SELURUH AJE (REKOMENDASI AUDIT)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Data Sampel Audit Siklus Penjualan (Arens Bab 14 & KKP C.100)
+    const auditSamples = {
+      'S-01': {
+        code: 'S-01: PT MEGA GRAHA',
+        objective: 'AKURASI & KETERJADIAN (3-WAY MATCH)',
+        finding: 'DOKUMEN VALID (PO, BOL, FAKTUR COCOK)',
+        desc: 'INV-10441 (Rp 185.000.000,-): Pengujian substantif transaksi menunjukkan kesesuaian sempurna antara Purchase Order, Surat Jalan (BOL-8918), dan Faktur Penjualan.',
+        vouchX: 300,
+        traceX: 520,
+        severity: 'ok'
+      },
+      'S-02': {
+        code: 'S-02: CV TERANG ABADI',
+        objective: 'AKURASI TRANSAKSI (ACCURACY) - ARENS CH.14',
+        finding: 'SALAH SAJI HARGA MELEBIHI MASTER PRICE LIST (+70M)',
+        desc: 'INV-10442: Kuantitas 100 unit ditagih Rp 4.200.000/unit (Total Rp 420 Juta). Padahal Master Price List resmi menetapkan Rp 3.500.000/unit (Total Rp 350 Juta). Terjadi kelebihan catat Rp 70 Juta.',
+        vouchX: 340,
+        traceX: 540,
+        severity: 'warn'
+      },
+      'S-03': {
+        code: 'S-03: PT CIPTA KREASI',
+        objective: 'KETERJADIAN (OCCURRENCE) - ARENS CH.14',
+        finding: 'FAKTUR PENJUALAN TANPA SURAT JALAN (FIKTIF +310M)',
+        desc: 'INV-10443 (Rp 310 Juta): Dicatat pada tanggal 28/12/2023. Prosedur vouching ke bagian gudang tidak menemukan dokumen pengiriman fisik (Surat Jalan Nihil). Penjualan fiktif untuk membesarkan laba.',
+        vouchX: 250,
+        traceX: 620,
+        severity: 'danger'
+      },
+      'S-04': {
+        code: 'S-04: PT SENTOSA JAYA',
+        objective: 'PENGUJIAN PENGENDALIAN (TOC) - OTORISASI KREDIT',
+        finding: 'DEFISIENSI PENGENDALIAN: LIMIT KREDIT DILAMPAUI TANPA TTD',
+        desc: 'INV-10444 (Rp 275 Juta): Penjualan kredit melebihi batas plafon pelanggan Rp 200 Juta. Dokumen tidak memiliki tanda tangan persetujuan Manajer Kredit (Penyimpangan Pengendalian Internal).',
+        vouchX: 380,
+        traceX: 500,
+        severity: 'warn'
+      },
+      'S-05': {
+        code: 'S-05: PT BANGUN PRIMA',
+        objective: 'PISAH BATAS PENJUALAN (TIMING / CUTOFF) - PSAK 72',
+        finding: 'FOB DESTINATION BARU TIBA 03/01/2024 (+520M)',
+        desc: 'INV-10445 (Rp 520 Juta): Dikirim 31/12/2023 dengan klausul FOB Destination. Berdasarkan Surat Jalan yang ditandatangani pelanggan, barang baru tiba 03/01/2024. Pendapatan tahun 2023 overstate Rp 520 Juta.',
+        vouchX: 430,
+        traceX: 470,
+        severity: 'danger'
+      },
+      'WO-04': {
+        code: 'WO-04: INVESTIGASI FRAUD TOKO MANDIRI',
+        objective: 'FRAUD RISKS (SA 240) - PENGHAPUSAN PIUTANG',
+        finding: 'KASIR MENGGELAPKAN CEK & MENGHAPUSKAN PIUTANG (125M)',
+        desc: 'Formulir Penghapusan Piutang WO-2023-11-004 (Rp 125 Juta): Dikonfirmasi pelanggan bahwa faktur telah dibayar lunas via bilyet giro. Uang ditampung ke rekening pribadi kasir dan piutang dihapusbukukan.',
+        vouchX: 270,
+        traceX: 580,
+        severity: 'danger'
+      }
+    };
+
+    // Fungsi Pilih Sampel Transaksi
+    function selectSample(sampleId) {
+      document.querySelectorAll('.btn-sample').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const data = auditSamples[sampleId];
+      document.getElementById('overlaySampleCode').textContent = 'SAMPEL TERPILIH: ' + data.code;
+      document.getElementById('overlayAuditObjective').textContent = 'ASERSI: ' + data.objective;
+      document.getElementById('overlayFinding').textContent = 'TEMUAN: ' + data.finding;
+      document.getElementById('sampleDescriptionBox').innerHTML = data.desc;
+
+      // Gerakkan aparatus fisik (Vouching carriage & Tracing probe)
+      document.getElementById('vouchingCarriage').setAttribute('transform', `translate(${data.vouchX}, 195)`);
+      document.getElementById('tracingProbe').setAttribute('transform', `translate(${data.traceX}, 205)`);
+    }
+
+    // Kalkulasi Salah Saji Berdasarkan AJE yang Dicentang
+    function calculateMisstatements() {
+      const aje01 = document.getElementById('checkAje01').checked;
+      const aje02 = document.getElementById('checkAje02').checked;
+      const aje03 = document.getElementById('checkAje03').checked;
+
+      let errorGross = 900; // Dalam Juta Rupiah (Base awal)
+      if (aje01) errorGross -= 70;
+      if (aje02) errorGross -= 310;
+      if (aje03) errorGross -= 520;
+
+      // Update Tampilan Angka Telemetri
+      const errorText = 'Rp ' + errorGross.toLocaleString('id-ID') + '.000.000,-';
+      document.getElementById('telemetryErrorTotal').textContent = errorText;
+      document.getElementById('gaugeReadout').textContent = 'Rp ' + errorGross + 'M';
+
+      // Update Posisi Jarum Manometer (0M = -45 deg, 350M = 0 deg, 500M = 40 deg, 900M = 120 deg)
+      // Skala linear approximate untuk sudut jarum
+      const needleAngle = -45 + (errorGross / 900) * 165;
+      document.getElementById('needleContainer').style.transform = `rotate(${needleAngle}deg)`;
+
+      // Evaluasi Batas Materialitas (TE = 350M, PM = 500M)
+      const thresholdStatusEl = document.getElementById('telemetryThresholdStatus');
+      const opinionBadge = document.getElementById('auditOpinionBadge');
+
+      if (errorGross === 0) {
+        thresholdStatusEl.textContent = 'BERSIH (SELURUH AJE DITERAPKAN)';
+        thresholdStatusEl.className = 'telemetry-val val-ok';
+        opinionBadge.textContent = 'OPINI: WAJAR TANPA PENGECUALIAN (UNMODIFIED)';
+        opinionBadge.style.color = 'var(--accent-green)';
+        opinionBadge.style.borderColor = 'var(--accent-green)';
+        opinionBadge.style.background = 'rgba(46, 160, 67, 0.15)';
+      } else if (errorGross <= 350) {
+        thresholdStatusEl.textContent = 'DI BAWAH TE (TOLERABLE ERROR)';
+        thresholdStatusEl.className = 'telemetry-val val-ok';
+        opinionBadge.textContent = 'OPINI: WAJAR TANPA PENGECUALIAN (UNMODIFIED)';
+        opinionBadge.style.color = 'var(--accent-green)';
+        opinionBadge.style.borderColor = 'var(--accent-green)';
+        opinionBadge.style.background = 'rgba(46, 160, 67, 0.15)';
+      } else if (errorGross <= 500) {
+        thresholdStatusEl.textContent = '> TE / <= PM (PERLU PERHATIAN MATERIALITAS)';
+        thresholdStatusEl.className = 'telemetry-val';
+        thresholdStatusEl.style.color = 'var(--accent-yellow)';
+        opinionBadge.textContent = 'OPINI: WAJAR DENGAN PENGECUALIAN (QUALIFIED)';
+        opinionBadge.style.color = 'var(--accent-yellow)';
+        opinionBadge.style.borderColor = 'var(--accent-yellow)';
+        opinionBadge.style.background = 'rgba(210, 153, 34, 0.15)';
+      } else {
+        thresholdStatusEl.textContent = '> PM (ZONA TIDAK WAJAR)';
+        thresholdStatusEl.className = 'telemetry-val val-alert';
+        opinionBadge.textContent = 'OPINI: ADVERSE (TIDAK WAJAR)';
+        opinionBadge.style.color = 'var(--accent-red)';
+        opinionBadge.style.borderColor = 'var(--accent-red)';
+        opinionBadge.style.background = 'rgba(248, 81, 73, 0.15)';
+      }
+    }
+
+    // Toggle Semua AJE Sekaligus
+    function toggleAllAJE(state) {
+      document.getElementById('checkAje01').checked = state;
+      document.getElementById('checkAje02').checked = state;
+      document.getElementById('checkAje03').checked = state;
+      document.getElementById('checkAje04').checked = state;
+      calculateMisstatements();
+    }
+  </script>
+</body>
+</html>

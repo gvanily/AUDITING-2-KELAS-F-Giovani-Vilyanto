@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buku Hidup 3D: Audit Siklus Penjualan (Arens Bab 14 & KKP C.100)</title>
+  <style>
+    :root {
+      --desk-wood: radial-gradient(circle at center, #23272e 0%, #0f1115 100%);
+      --paper-cream: #fbf9f4;
+      --paper-shadow: #e2dac9;
+      --paper-edge: #d8ceb9;
+      --ink-dark: #1e232b;
+      --ink-muted: #57606a;
+      --audit-navy: #1e3a8a;
+      --audit-amber: #b45309;
+      --audit-crimson: #b91c1c;
+      --audit-emerald: #15803d;
+      --sticky-yellow: #fef08a;
+      --font-body: "Georgia", "Cambria", "Times New Roman", serif;
+      --font-code: "JetBrains Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--desk-wood);
+      color: var(--ink-dark);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      perspective: 1600px;
+    }
+
+    /* Smartboard / Teacher Mode Navigation Toolbar */
+    .smart-toolbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      z-index: 50;
+    }
+
+    .smart-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-tool {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-tool:hover {
+      background: #475569;
+      border-color: #38bdf8;
+    }
+
+    .btn-tool.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    /* 3D Book Chassis */
+    .book-chassis {
+      width: 100%;
+      max-width: 1120px;
+      height: 670px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .leather-cover {
+      width: 100%;
+      height: 100%;
+      background: #181512;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 35px 70px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    /* Facing Open Pages Spread */
+    .open-spread {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      background: var(--paper-cream);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px var(--paper-shadow);
+      position: relative;
+    }
+
+    /* Spine Center Crease & Realistic Page Depths */
+    .book-spine-crease {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 32px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.03) 35%, rgba(0, 0, 0, 0.03) 65%, rgba(0, 0, 0, 0.16));
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Columns: Left (Theory) & Right (3D Pop-Up Stage) */
+    .page-sheet {
+      flex: 1;
+      height: 100%;
+      padding: 32px 36px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .left-sheet {
+      border-right: 1px solid var(--paper-edge);
+      background: linear-gradient(to right, var(--paper-cream) 92%, var(--paper-edge) 100%);
+    }
+
+    .right-sheet {
+      background: linear-gradient(to left, var(--paper-cream) 92%, var(--paper-edge) 100%);
+    }
+
+    /* Typography & Annotations */
+    .chapter-eyebrow {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--audit-amber);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h2.chapter-headline {
+      font-size: 21px;
+      color: var(--audit-navy);
+      border-bottom: 2px solid var(--audit-navy);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    p.body-prose {
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    .formula-badge {
+      background: #ede6d8;
+      border-left: 4px solid var(--audit-navy);
+      padding: 8px 12px;
+      margin: 10px 0;
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Sticky Margin Note */
+    .sticky-note-tape {
+      background: var(--sticky-yellow);
+      border: 1px solid #fde047;
+      padding: 10px 14px;
+      margin: 14px 0;
+      border-radius: 2px;
+      box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.08);
+      font-size: 12px;
+      line-height: 1.45;
+      transform: rotate(-1.5deg);
+    }
+
+    .sticky-note-tape::before {
+      content: "📌 CATATAN AUDITOR KAP C.100";
+      display: block;
+      font-family: var(--font-code);
+      font-size: 9.5px;
+      font-weight: bold;
+      color: #854d0e;
+      margin-bottom: 4px;
+    }
+
+    /* Tactile "Predict then Reveal" Flap */
+    .tactile-flap {
+      background: #e2e8f0;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      margin: 14px 0;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .flap-hidden-body {
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #1e293b;
+    }
+
+    .flap-lid {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+      transform-origin: top;
+      transition: transform 0.4s ease-out;
+      border-bottom: 2px solid #94a3b8;
+    }
+
+    .tactile-flap.open .flap-lid {
+      transform: rotateX(95deg);
+    }
+
+    /* 3D Pop-Up Rig Stage (Right Page) */
+    .stage-3d {
+      width: 100%;
+      height: 380px;
+      background: #f8fafc;
+      border: 1px solid var(--paper-edge);
+      border-radius: 6px;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .pop-cardboard {
+      position: absolute;
+      background: #ffffff;
+      border: 1.5px solid #475569;
+      border-radius: 4px;
+      padding: 10px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+      transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Parameter Controls / Lab Ribbon */
+    .lab-controls {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-family: var(--font-code);
+    }
+
+    .control-row input[type="range"] {
+      flex: 1;
+      margin: 0 12px;
+      accent-color: var(--audit-navy);
+    }
+
+    /* Bottom Book Navigation */
+    .book-footer-nav {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .nav-turn-btn {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 8px 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+
+    .nav-turn-btn:hover {
+      background: #475569;
+      border-color: #38bdf8;
+    }
+
+    /* Teacher Mode State Transforms */
+    body.teacher-mode .left-sheet {
+      display: none;
+    }
+    body.teacher-mode .right-sheet {
+      flex: 1;
+      max-width: 100%;
+      padding: 24px 32px;
+    }
+    body.teacher-mode .stage-3d {
+      height: 480px;
+    }
+    body.teacher-mode .book-spine-crease {
+      display: none;
+    }
+
+    /* Quiz Option Mechanics */
+    .quiz-card-item {
+      display: block;
+      padding: 8px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-card-item:hover {
+      background: #f8fafc;
+      border-color: var(--audit-navy);
+    }
+
+    .quiz-card-item.correct {
+      background: #dcfce7;
+      border-color: var(--audit-emerald);
+      color: #14532d;
+      font-weight: bold;
+    }
+
+    .quiz-card-item.incorrect {
+      background: #fee2e2;
+      border-color: var(--audit-crimson);
+      color: #7f1d1d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Smartboard Navigation Bar -->
+  <div class="smart-toolbar">
+    <div><strong>BUKU HIDUP 3D:</strong> AUDIT SIKLUS PENJUALAN (KKP C.100)</div>
+    <div class="smart-actions">
+      <button id="btnAudioToggle" class="btn-tool" onclick="toggleAudioFx()">🔊 AUDIO KERTAS: AKTIF</button>
+      <button id="btnTeacherMode" class="btn-tool" onclick="toggleTeacherMode()">🎓 MODE PENGAJAR (PROYEKTOR)</button>
+    </div>
+  </div>
+
+  <!-- 3D Book Core -->
+  <div class="book-chassis">
+    <div class="leather-cover">
+      <div class="open-spread">
+        <div class="book-spine-crease"></div>
+
+        <!-- LEFT SHEET: THEORY & METHODOLOGY -->
+        <div class="page-sheet left-sheet" id="leftSheet">
+          <!-- Injected via JavaScript -->
+        </div>
+
+        <!-- RIGHT SHEET: 3D INTERACTIVE RIG & LAB -->
+        <div class="page-sheet right-sheet" id="rightSheet">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Flip Controls -->
+  <div class="book-footer-nav">
+    <button class="nav-turn-btn" onclick="prevPage()">◀ HALAMAN SEBELUMNYA</button>
+    <div id="pageTracker" style="letter-spacing:1px; font-weight:bold;">BAB 1 DARI 5</div>
+    <button class="nav-turn-btn" onclick="nextPage()">HALAMAN BERIKUTNYA ▶</button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. NATIVE WEB AUDIO API SYNTHESIS
+    // ==========================================
+    let isAudioActive = true;
+    let webAudioContext = null;
+
+    function playPaperRuffleSound() {
+      if (!isAudioActive) return;
+      try {
+        if (!webAudioContext) {
+          webAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (webAudioContext.state === 'suspended') {
+          webAudioContext.resume();
+        }
+
+        // Sintesis suara gesekan kertas 180ms menggunakan white noise dan bandpass filter
+        const bufferSize = webAudioContext.sampleRate * 0.18;
+        const noiseBuffer = webAudioContext.createBuffer(1, bufferSize, webAudioContext.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.2;
+        }
+
+        const whiteNoiseSource = webAudioContext.createBufferSource();
+        whiteNoiseSource.buffer = noiseBuffer;
+
+        const bandpass = webAudioContext.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.value = 1100;
+        bandpass.Q.value = 1.6;
+
+        const gainEnvelope = webAudioContext.createGain();
+        gainEnvelope.gain.setValueAtTime(0.01, webAudioContext.currentTime);
+        gainEnvelope.gain.exponentialRampToValueAtTime(0.35, webAudioContext.currentTime + 0.04);
+        gainEnvelope.gain.exponentialRampToValueAtTime(0.001, webAudioContext.currentTime + 0.18);
+
+        whiteNoiseSource.connect(bandpass);
+        bandpass.connect(gainEnvelope);
+        gainEnvelope.connect(webAudioContext.destination);
+
+        whiteNoiseSource.start();
+      } catch (e) {
+        console.warn("Audio Context init fallback:", e);
+      }
+    }
+
+    function toggleAudioFx() {
+      isAudioActive = !isAudioActive;
+      const btn = document.getElementById('btnAudioToggle');
+      btn.textContent = isAudioActive ? "🔊 AUDIO KERTAS: AKTIF" : "🔇 AUDIO KERTAS: MATI";
+      btn.classList.toggle('active', isAudioActive);
+    }
+
+    function toggleTeacherMode() {
+      document.body.classList.toggle('teacher-mode');
+      const isTeacher = document.body.classList.contains('teacher-mode');
+      const btn = document.getElementById('btnTeacherMode');
+      btn.textContent = isTeacher ? "📖 MODE BUKU DUA MUKA" : "🎓 MODE PENGAJAR (PROYEKTOR)";
+      btn.classList.toggle('active', isTeacher);
+      playPaperRuffleSound();
+    }
+
+    // ==========================================
+    // 2. PEDAGOGICAL CURRICULUM DATA (5 CHAPTERS)
+    // ==========================================
+    let activeChapter = 0;
+
+    const bookChapters = [
+      // ----------------------------------------------------
+      // BAB 1: TEKA-TEKI LABA SEMU PT MDE
+      // ----------------------------------------------------
+      {
+        eyebrow: "Bab 1 — Anatomi Siklus & Teka-Teki Klien",
+        headline: "Misteri Penjualan Hantu PT MDE",
+        left: `
+          <p class="body-prose">
+            Siklus Penjualan dan Penagihan (<bdi dir="ltr">Sales and Collection Cycle</bdi>) adalah urat nadi pengakuan pendapatan perusahaan dagang. Menurut buku Arens et al. Bab 14, siklus ini memadukan 5 kelas transaksi utama: Penjualan (<bdi dir="ltr">Sales</bdi>), Penerimaan Kas (<bdi dir="ltr">Cash Receipts</bdi>), Retur Penjualan (<bdi dir="ltr">Sales Returns</bdi>), Penghapusan Piutang Tak Tertagih (<bdi dir="ltr">Write-offs</bdi>), serta Estimasi Piutang Ragu-ragu (<bdi dir="ltr">Bad Debt Expense</bdi>).
+          </p>
+          <div class="formula-badge">
+            Tolok Ukur Entitas PT MDE:<br>
+            Aset: <bdi dir="ltr">Rp 61.367.000.000,-</bdi> | EBT: <bdi dir="ltr">Rp 5.681.000.000,-</bdi><br>
+            Materialitas (PM): <bdi dir="ltr">Rp 500.000.000,-</bdi> | TE: <bdi dir="ltr">Rp 350.000.000,-</bdi>
+          </div>
+          <p class="body-prose">
+            Klien membukukan lonjakan pendapatan mencolok pada minggu terakhir Desember 2023. Namun, tim audit independen menemukan rasio perputaran piutang (<bdi dir="ltr">Accounts Receivable Turnover</bdi>) justru anjlok ke titik nadir.
+          </p>
+          <div class="tactile-flap" onclick="this.classList.toggle('open')">
+            <div class="flap-lid">
+              <span>❓ TEBAK: Mengapa penjualan fiktif merusak rasio perputaran?</span>
+              <span>BUKA TAB ▾</span>
+            </div>
+            <div class="flap-hidden-body">
+              <strong>Penjelasan Standar Audit (Arens Bab 14 & SA 240):</strong><br>
+              Transaksi fiktif mendebet Piutang Usaha dan mengkredit Penjualan tanpa diiringi aliran penerimaan kas nyata. Akibatnya, saldo piutang akhir tahun membengkak semu sementara penagihan nol, menekan rasio perputaran dan menghasilkan indikasi kuat manipulasi laba!
+            </div>
+          </div>
+          <div class="sticky-note-tape">
+            Standar Audit SA 240 menegaskan bahwa auditor wajib memperlakukan pengakuan pendapatan sebagai area berisiko kecurangan bawaan (<bdi dir="ltr">fraud risk presumption</bdi>).
+          </div>
+        `,
+        right: `
+          <div class="stage-3d">
+            <!-- Cutout Jurnal -->
+            <div class="pop-cardboard" style="top:30px; left:25px; width:220px; transform:translateZ(40px) rotateY(-10deg);">
+              <div style="font-size:11px; font-weight:bold; color:var(--audit-navy); border-bottom:1px solid #cbd5e1; padding-bottom:3px;">BUKU JURNAL PENJUALAN</div>
+              <p style="font-size:10.5px; font-family:var(--font-code); margin-top:5px;">
+                INV-10443 (PT Cipta Kreasi)<br>
+                Tercatat: <bdi dir="ltr">Rp 310.000.000,-</bdi><br>
+                Status: <span style="color:var(--audit-crimson); font-weight:bold;">SURAT JALAN NIHIL</span>
+              </p>
+            </div>
+
+            <!-- Cutout Gudang -->
+            <div class="pop-cardboard" style="bottom:35px; right:25px; width:230px; transform:translateZ(65px) rotateY(12deg);">
+              <div style="font-size:11px; font-weight:bold; color:var(--audit-crimson); border-bottom:1px solid #cbd5e1; padding-bottom:3px;">FISIK GUDANG EKSPEDISI</div>
+              <p style="font-size:10.5px; font-family:var(--font-code); margin-top:5px;">
+                Fisik Barang Keluar: <bdi dir="ltr">0 Unit</bdi><br>
+                Penyimpangan: Transaksi fiktif akhir tahun untuk menaikkan laba MDE!
+              </p>
+            </div>
+
+            <!-- Central Icon -->
+            <div style="transform:translateZ(95px); text-align:center;">
+              <span style="font-size:46px;">🔍</span>
+              <div style="background:#1e293b; color:#fff; font-family:var(--font-code); font-size:10px; font-weight:bold; padding:4px 10px; border-radius:4px;">
+                AUDIT RISK DETECTED
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div class="control-row">
+              <span>SALAH SAJI KETERJADIAN TERDETEKSI:</span>
+              <span style="font-weight:bold; color:var(--audit-crimson);"><bdi dir="ltr">Rp 310.000.000,-</bdi></span>
+            </div>
+            <p style="font-size:11px; color:var(--ink-muted);">
+              Gunakan tombol navigasi di bawah untuk menginspeksi arah uji dokumen dan perhitungan materialitas SA 320.
+            </p>
+          </div>
+        `
+      },
+
+      // ----------------------------------------------------
+      // BAB 2: VOUCHING VS TRACING (ARAH PENGUJIAN TRANSAKSI)
+      // ----------------------------------------------------
+      {
+        eyebrow: "Bab 2 — Pengujian Substantif Transaksi (STOT)",
+        headline: "Vouching vs Tracing (Arens Gambar 14-4)",
+        left: `
+          <p class="body-prose">
+            Arah pengujian dokumen (<bdi dir="ltr">direction of tests</bdi>) menentukan asersi audit apa yang sebenarnya sedang diverifikasi oleh auditor. Menguji dari dokumen yang salah menyebabkan risiko salah saji material lolos dari deteksi.
+          </p>
+          <div class="formula-badge">
+            Arah 1 (Vouching): Jurnal $\rightarrow$ Surat Jalan (Uji Keterjadian / <em>Occurrence</em>)<br>
+            Arah 2 (Tracing): Surat Jalan $\rightarrow$ Jurnal (Uji Kelengkapan / <em>Completeness</em>)
+          </div>
+          <p class="body-prose">
+            Pada kertas kerja PT MDE, prosedur <strong>Vouching</strong> atas sampel <bdi dir="ltr">S-03 (INV-10443)</bdi> membongkar penjualan fiktif senilai <bdi dir="ltr">Rp 310 Juta</bdi> karena tidak ditemukan bukti pengiriman fisik. Sebaliknya, prosedur <strong>Tracing</strong> dari salinan surat jalan gudang menemukan berkas <bdi dir="ltr">BOL-8920 s.d. 8922</bdi> belum pernah diterbitkan fakturnya oleh staf akuntansi.
+          </p>
+          <div class="tactile-flap" onclick="this.classList.toggle('open')">
+            <div class="flap-lid">
+              <span>⚠️ DEKONSTRUKSI MISKONSEPSI: Apakah Vouching & Tracing Sama?</span>
+              <span>ANGKAT FLAP ▾</span>
+            </div>
+            <div class="flap-hidden-body">
+              <strong>Miskonsepsi Siswa:</strong> "Keduanya sama-sama mencocokkan dokumen fisik dan catatan, sehingga arahnya bebas."<br><br>
+              <strong>Fakta Audit Ilmiah (Arens Bab 14):</strong> SALAH TOTAL! Jika Anda menelusuri dari Surat Jalan fisik ke Jurnal (Tracing), Anda <em>TIDAK AKAN PERNAH</em> menemukan transaksi fiktif karena transaksi fiktif memang tidak memiliki surat jalan fisik. Keterjadian (Lebih Saji) HANYA bisa dibuktikan lewat Vouching dari jurnal mundur ke dokumen pendukung.
+            </div>
+          </div>
+        `,
+        right: `
+          <div class="stage-3d">
+            <!-- Vouching Box -->
+            <div id="boxVouchPop" class="pop-cardboard" style="top:35px; left:20px; width:220px; transform:translateZ(45px);">
+              <div style="font-size:10px; font-weight:bold; color:var(--audit-amber);">ARAH 1: VOUCHING (OCCURRENCE)</div>
+              <div style="font-size:11px; margin-top:4px;">Titik Mulai: Jurnal Penjualan</div>
+              <div style="font-size:10.5px; color:var(--audit-crimson); font-weight:bold; margin-top:2px;">Temuan: S-03 Fiktif (<bdi dir="ltr">Rp 310M</bdi>)</div>
+            </div>
+
+            <!-- Tracing Box -->
+            <div id="boxTracePop" class="pop-cardboard" style="bottom:35px; right:20px; width:220px; transform:translateZ(45px);">
+              <div style="font-size:10px; font-weight:bold; color:var(--audit-navy);">ARAH 2: TRACING (COMPLETENESS)</div>
+              <div style="font-size:11px; margin-top:4px;">Titik Mulai: Surat Jalan Gudang (BOL)</div>
+              <div style="font-size:10.5px; color:var(--audit-navy); font-weight:bold; margin-top:2px;">Temuan: 3 BOL Tertinggal</div>
+            </div>
+
+            <!-- Visual Lens -->
+            <div id="rigLensCarriage" style="transform:translateZ(85px); transition:transform 0.4s ease; text-align:center;">
+              <div style="font-size:38px;">🔬</div>
+              <div id="lensCarriageLabel" style="background:#0f172a; color:#fff; font-family:var(--font-code); font-size:10px; padding:3px 8px; border-radius:3px;">
+                STATUS: VOUCHING TERPILIH
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div class="control-row">
+              <span>SIMULASI ARAH INSPEKSI AUDITOR:</span>
+              <input type="range" id="sliderDirection" min="0" max="100" value="20" oninput="changeDirectionSim(this.value)">
+              <span id="labelDirection" style="font-weight:bold; color:var(--audit-amber);">VOUCHING</span>
+            </div>
+            <p style="font-size:11px; color:var(--ink-muted);">
+              Geser ke kiri untuk menguji Keterjadian (Vouching); geser ke kanan untuk menguji Kelengkapan (Tracing).
+            </p>
+          </div>
+        `
+      },
+
+      // ----------------------------------------------------
+      // BAB 3: 3-WAY MATCH & PISAH BATAS (ACCURACY & TIMING)
+      // ----------------------------------------------------
+      {
+        eyebrow: "Bab 3 — Akurasi & Pisah Batas Transaksi",
+        headline: "Uji Tiga Sisi & Katup FOB Cutoff",
+        left: `
+          <p class="body-prose">
+            Asersi Akurasi (<bdi dir="ltr">Accuracy</bdi>) menjamin barang ditagih sesuai kuantitas fisik dan harga resmi yang terotorisasi (<bdi dir="ltr">Master Price List</bdi>). Sedangkan asersi Pisah Batas (<bdi dir="ltr">Timing / Cutoff</bdi>) memastikan pengakuan pendapatan dicatat tepat pada periode penyerahan kendali barang menurut PSAK 72.
+          </p>
+          <div class="formula-badge">
+            Akurasi Harga: <bdi dir="ltr">Faktur S-02 (Rp 420M) vs MPL (Rp 350M) = +Rp 70M</bdi><br>
+            Pisah Batas: <bdi dir="ltr">FOB Destination = Hak Beralih Saat Tiba di Pembeli</bdi>
+          </div>
+          <p class="body-prose">
+            Pada sampel <bdi dir="ltr">S-05 (PT Bangun Prima, Rp 520 Juta)</bdi>, barang dikirim 31/12/2023 dengan klausul <em>FOB Destination</em>. Dokumen penyerahan membuktikan barang baru tiba di gudang pembeli pada <bdi dir="ltr">03/01/2024</bdi>. Maka seluruh penjualan dan piutang <bdi dir="ltr">Rp 520 Juta</bdi> harus dibatalkan dari pembukuan 2023!
+          </p>
+          <div class="tactile-flap" onclick="this.classList.toggle('open')">
+            <div class="flap-lid">
+              <span>📦 TEBAK: Mengapa AJE-03 juga memulihkan akun Persediaan?</span>
+              <span>BUKA PENJELASAN ▾</span>
+            </div>
+            <div class="flap-hidden-body">
+              <strong>Prinsip Penandingan (<bdi dir="ltr">Matching Concept</bdi>):</strong><br>
+              Jika pendapatan penjualan <bdi dir="ltr">Rp 520 Juta</bdi> dibatalkan karena barang belum sah menjadi milik pembeli, maka Beban Pokok Penjualan (HPP 70% = <bdi dir="ltr">Rp 364 Juta</bdi>) harus dikreditkan kembali dan didebet ke Persediaan Barang Dagang dalam Perjalanan per 31 Desember 2023!
+            </div>
+          </div>
+        `,
+        right: `
+          <div class="stage-3d">
+            <!-- Caliper Price Model -->
+            <div class="pop-cardboard" style="top:25px; left:20px; width:220px; transform:translateZ(45px);">
+              <div style="font-size:11px; font-weight:bold; color:var(--audit-amber);">VERNIER PRICE CHECK (S-02)</div>
+              <p style="font-size:10.5px; font-family:var(--font-code); margin-top:4px;">
+                Faktur: <bdi dir="ltr">Rp 420.000.000,-</bdi><br>
+                Price List: <bdi dir="ltr">Rp 350.000.000,-</bdi><br>
+                <span style="color:var(--audit-crimson); font-weight:bold;">Selisih: +Rp 70.000.000,-</span>
+              </p>
+            </div>
+
+            <!-- FOB Gate Model -->
+            <div class="pop-cardboard" style="bottom:25px; right:20px; width:240px; transform:translateZ(65px);">
+              <div style="font-size:11px; font-weight:bold; color:var(--audit-crimson);">GERBANG FOB CUTOFF (S-05)</div>
+              <p style="font-size:10.5px; font-family:var(--font-code); margin-top:4px;">
+                Syarat: <em>FOB Destination</em><br>
+                Tiba: <bdi dir="ltr">03 Januari 2024</bdi><br>
+                Status: <span style="color:var(--audit-crimson); font-weight:bold;">TIDAK SAH DIAKUI 2023</span>
+              </p>
+            </div>
+
+            <!-- Blocked SVG -->
+            <div style="transform:translateZ(90px);">
+              <svg width="110" height="85" viewBox="0 0 110 85">
+                <rect x="10" y="8" width="90" height="68" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                <line x1="20" y1="18" x2="90" y2="68" stroke="#dc2626" stroke-width="3"/>
+                <line x1="20" y1="68" x2="90" y2="18" stroke="#dc2626" stroke-width="3"/>
+                <text x="55" y="47" font-size="8.5" font-family="monospace" font-weight="bold" fill="#991b1b" text-anchor="middle">CUTOFF BLOCKED</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div class="control-row">
+              <span>SIMULASI TANGGAL TIBA DI GUDANG PEMBELI:</span>
+              <input type="range" id="sliderArrivalDay" min="28" max="35" value="34" oninput="changeCutoffSim(this.value)">
+              <span id="labelArrivalDay" style="font-weight:bold; color:var(--audit-crimson);">03 JAN 2024</span>
+            </div>
+            <div id="verdictCutoffText" style="font-size:11px; font-weight:bold; color:var(--audit-crimson);">
+              KESIMPULAN: Kendali belum beralih pada 31 Des 2023. Jurnal AJE-03a & AJE-03b wajib dibukukan!
+            </div>
+          </div>
+        `
+      },
+
+      // ----------------------------------------------------
+      // BAB 4: MATERIALITAS & FRAUD (SA 320 & SA 240)
+      // ----------------------------------------------------
+      {
+        eyebrow: "Bab 4 — Evaluasi Temuan & Batas Toleransi",
+        headline: "Manometer SA 320 & Fraud Kasir (SA 240)",
+        left: `
+          <p class="body-prose">
+            Auditor mengakumulasikan seluruh salah saji ke dalam <strong>Manometer Materialitas Pelaksanaan (<bdi dir="ltr">Performance Materiality / TE</bdi>)</strong>. Pada KKP PT MDE, ambang batas pelaksanaan ditetapkan <bdi dir="ltr">TE = Rp 350.000.000,-</bdi> dan ambang perencanaan entitas <bdi dir="ltr">PM = Rp 500.000.000,-</bdi>.
+          </p>
+          <div class="formula-badge">
+            Akumulasi Salah Saji Bruto: <bdi dir="ltr">70M + 310M + 520M = Rp 900.000.000,-</bdi><br>
+            Batas Toleransi: <bdi dir="ltr">TE Rp 350 Juta &lt; PM Rp 500 Juta</bdi>
+          </div>
+          <p class="body-prose">
+            Selain itu, auditor menginvestigasi bukti penghapusan piutang <bdi dir="ltr">WO-2023-11-004</bdi> atas Toko Mandiri (<bdi dir="ltr">Rp 125 Juta</bdi>). Dikonfirmasi debitur telah membayar lunas via cek, namun kasir menahan uang tersebut dan merekayasa persetujuan penghapusan buku piutang. Auditor mengusulkan <bdi dir="ltr">AJE-04</bdi> mereklasifikasi beban menjadi piutang tuntutan ganti rugi kasir.
+          </p>
+          <div class="tactile-flap" onclick="this.classList.toggle('open')">
+            <div class="flap-lid">
+              <span>⚖️ TEBAK: Apa opini auditor bila manajemen MDE menolak AJE?</span>
+              <span>ANGKAT TAB ▾</span>
+            </div>
+            <div class="flap-hidden-body">
+              <strong>Konsekuensi Pelaporan Audit (SA 705):</strong><br>
+              Karena akumulasi salah saji (<bdi dir="ltr">Rp 900 Juta</bdi>) melampaui batas materialitas perencanaan (<bdi dir="ltr">Rp 500 Juta</bdi>), laporan keuangan mengandung salah saji material dan pervasif. Jika koreksi ditolak, auditor WAJIB menerbitkan <strong>Opini Tidak Wajar (<bdi dir="ltr">Adverse Opinion</bdi>)</strong>!
+            </div>
+          </div>
+        `,
+        right: `
+          <div class="stage-3d">
+            <div class="pop-cardboard" style="width:280px; text-align:center; transform:translateZ(70px);">
+              <div style="font-size:11.5px; font-weight:bold; color:var(--audit-navy);">MANOMETER MATERIALITAS SA 320</div>
+              <svg width="180" height="115" viewBox="0 0 180 115" style="margin:6px auto;">
+                <path d="M 30,95 A 60 60 0 0 1 70,42" fill="none" stroke="#22c55e" stroke-width="12" />
+                <path d="M 70,42 A 60 60 0 0 1 110,42" fill="none" stroke="#eab308" stroke-width="12" />
+                <path d="M 110,42 A 60 60 0 0 1 150,95" fill="none" stroke="#ef4444" stroke-width="12" />
+                
+                <g id="ch4Needle" style="transform-origin: 90px 95px; transform: rotate(55deg); transition: transform 0.5s ease;">
+                  <line x1="90" y1="95" x2="90" y2="38" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="90" cy="95" r="7" fill="#0f172a"/>
+                </g>
+                <text x="35" y="108" font-size="8" font-family="monospace">0</text>
+                <text x="65" y="32" font-size="8" font-family="monospace" fill="#15803d">TE:350M</text>
+                <text x="115" y="32" font-size="8" font-family="monospace" fill="#b91c1c">PM:500M</text>
+              </svg>
+              <div id="ch4GaugeReading" style="font-family:var(--font-code); font-size:14px; font-weight:bold; color:var(--audit-crimson);">
+                TEKANAN: <bdi dir="ltr">Rp 900.000.000,-</bdi>
+              </div>
+              <div id="ch4GaugeStatus" style="font-size:10px; font-weight:bold; color:var(--audit-crimson); margin-top:2px;">
+                STATUS: ZONA MERAH (TIDAK WAJAR)
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div style="font-size:11px; font-family:var(--font-code); margin-bottom:6px;">
+              <strong>SIMULASI PENERAPAN AJE REKOMENDASI AUDITOR:</strong>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:11.5px; cursor:pointer;">
+              <input type="checkbox" id="checkAjeCh4" onchange="toggleAjeApplication(this.checked)" style="accent-color:var(--audit-emerald);">
+              Setujui Seluruh Jurnal Penyesuaian (AJE-01 s.d. AJE-04)
+            </label>
+            <div id="ch4AjeFeedback" style="font-size:11px; color:var(--ink-muted); margin-top:5px;">
+              Sebelum AJE diterapkan, total salah saji melampaui batas materialitas pelaksanaan.
+            </div>
+          </div>
+        `
+      },
+
+      // ----------------------------------------------------
+      // BAB 5: SIMULASI UJI MANDIRI AUDIT SENIOR
+      // ----------------------------------------------------
+      {
+        eyebrow: "Bab 5 — Laboratorium Uji Mandiri",
+        headline: "Simulasi Evaluasi Audit PT MDE",
+        left: `
+          <p class="body-prose">
+            Selamat datang di <strong>Stasiun Evaluasi Akhir Kertas Kerja Pemeriksaan</strong>. Anda bertindak sebagai <em>Audit Senior</em> independen yang bertanggung jawab menyimpulkan pengujian siklus penjualan PT MDE.
+          </p>
+          <div class="sticky-note-tape">
+            Selesaikan pengujian tiga tahap di halaman kanan. Setiap ketepatan analisis akan menambah bintang auditor dan memulihkan opini laporan keuangan menuju <strong>Wajar Tanpa Pengecualian (<bdi dir="ltr">Unmodified</bdi>)</strong>!
+          </div>
+          <div class="formula-badge">
+            Batas Evaluasi Kualitatif:<br>
+            Defisiensi Pengendalian: Otorisasi Plafon Kredit Dilampaui (S-04)<br>
+            Ambang Trivial (SUM): <bdi dir="ltr">Rp 17.500.000,-</bdi>
+          </div>
+          <p class="body-prose">
+            Pegang teguh standar Arens Bab 14: Kertas kerja pemeriksaan harus berdiri sendiri dan mendokumentasikan basis rasional dari opini audit yang diterbitkan.
+          </p>
+        `,
+        right: `
+          <div class="stage-3d" style="flex-direction:column; justify-content:flex-start; padding:16px; overflow-y:auto;">
+            <div style="width:100%; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:8px; margin-bottom:10px;">
+              <span style="font-size:11.5px; font-weight:bold; color:var(--audit-navy);">LEMBAR EVALUASI AUDITOR</span>
+              <span id="starScoreTracker" style="font-family:var(--font-code); font-weight:bold; color:var(--audit-amber);">BINTANG: 0 / 3 ⭐</span>
+            </div>
+
+            <!-- Pertanyaan 1 -->
+            <div id="qStep1" style="width:100%; margin-bottom:10px;">
+              <div style="font-size:11.5px; font-weight:bold; margin-bottom:6px;">
+                1. Prosedur audit manakah yang membuktikan penjualan fiktif (S-03)?
+              </div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(1, false, this)">A. Melakukan Tracing dari Surat Jalan ke Jurnal Penjualan</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(1, true, this)">B. Melakukan Vouching dari Jurnal Penjualan ke Surat Jalan & PO</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(1, false, this)">C. Melakukan konfirmasi negatif ke seluruh debitur kecil</div>
+            </div>
+
+            <!-- Pertanyaan 2 -->
+            <div id="qStep2" style="width:100%; margin-bottom:10px; display:none;">
+              <div style="font-size:11.5px; font-weight:bold; margin-bottom:6px;">
+                2. Mengapa sampel S-05 (FOB Destination, tiba 03/01/2024) tidak diakui di 2023?
+              </div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(2, false, this)">A. Truk pengangkut logistik adalah pihak ketiga sewaan</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(2, true, this)">B. Kendali atas barang baru beralih ke pembeli pada 2024</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(2, false, this)">C. Nilai tagihan faktur melampaui limit kredit klien</div>
+            </div>
+
+            <!-- Pertanyaan 3 -->
+            <div id="qStep3" style="width:100%; margin-bottom:10px; display:none;">
+              <div style="font-size:11.5px; font-weight:bold; margin-bottom:6px;">
+                3. Jika MDE menyetujui seluruh AJE (01 s.d. 04), apa opini yang diterbitkan?
+              </div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(3, true, this)">A. Wajar Tanpa Pengecualian (Unmodified Opinion)</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(3, false, this)">B. Tidak Menyatakan Pendapat (Disclaimer of Opinion)</div>
+              <div class="quiz-card-item" onclick="submitQuizAnswer(3, false, this)">C. Wajar Dengan Pengecualian atas akun persediaan</div>
+            </div>
+
+            <!-- Kotak Hasil Akhir -->
+            <div id="qFinalBox" style="display:none; text-align:center; padding:14px; background:#f0fdf4; border:1px solid #86efac; border-radius:6px; width:100%;">
+              <div style="font-size:26px;">🏆</div>
+              <div style="font-size:13px; font-weight:bold; color:#166534; margin-top:4px;">AUDITOR KOMPETEN — LEVEL SENIOR</div>
+              <p style="font-size:11px; color:#15803d; margin-top:2px;">
+                Kertas kerja pemeriksaan siklus penjualan telah diselesaikan sesuai kaidah Arens Bab 14 & SA 320!
+              </p>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <button onclick="restartChallenge()" class="btn-tool" style="width:100%; background:var(--audit-navy); color:#fff;">
+              🔄 ULANGI EVALUASI AUDIT
+            </button>
+          </div>
+        `
+      }
+    ];
+
+    // ==========================================
+    // 3. BOOK RENDERING & PAGE TURNS
+    // ==========================================
+    function displayChapter(idx) {
+      const data = bookChapters[idx];
+      document.getElementById('leftSheet').innerHTML = `
+        <div class="chapter-eyebrow">${data.eyebrow}</div>
+        <h2 class="chapter-headline">${data.headline}</h2>
+        ${data.left}
+      `;
+      document.getElementById('rightSheet').innerHTML = data.right;
+      document.getElementById('pageTracker').textContent = `BAB ${idx + 1} DARI ${bookChapters.length}`;
+      playPaperRuffleSound();
+    }
+
+    function nextPage() {
+      if (activeChapter < bookChapters.length - 1) {
+        activeChapter++;
+        displayChapter(activeChapter);
+      }
+    }
+
+    function prevPage() {
+      if (activeChapter > 0) {
+        activeChapter--;
+        displayChapter(activeChapter);
+      }
+    }
+
+    // ==========================================
+    // 4. INTERACTIVE RIG BEHAVIORAL ENGINES
+    // ==========================================
+    // Bab 2: Direction of Tests Slider Engine
+    function changeDirectionSim(val) {
+      const lens = document.getElementById('rigLensCarriage');
+      const lbl = document.getElementById('labelDirection');
+      const status = document.getElementById('lensCarriageLabel');
+      const vBox = document.getElementById('boxVouchPop');
+      const tBox = document.getElementById('boxTracePop');
+
+      if (val < 50) {
+        lbl.textContent = "VOUCHING (OCCURRENCE)";
+        lbl.style.color = "var(--audit-amber)";
+        status.textContent = "MODE: VOUCHING (JURNAL -> DOKUMEN)";
+        lens.style.transform = "translateZ(85px) translateX(-45px)";
+        vBox.style.borderColor = "var(--audit-amber)";
+        tBox.style.borderColor = "#475569";
+      } else {
+        lbl.textContent = "TRACING (COMPLETENESS)";
+        lbl.style.color = "var(--audit-navy)";
+        status.textContent = "MODE: TRACING (DOKUMEN -> JURNAL)";
+        lens.style.transform = "translateZ(85px) translateX(45px)";
+        tBox.style.borderColor = "var(--audit-navy)";
+        vBox.style.borderColor = "#475569";
+      }
+    }
+
+    // Bab 3: FOB Cutoff Simulator Engine
+    function changeCutoffSim(day) {
+      const lblDate = document.getElementById('labelArrivalDay');
+      const verdict = document.getElementById('verdictCutoffText');
+
+      if (day <= 31) {
+        lblDate.textContent = day + " DES 2023";
+        lblDate.style.color = "var(--audit-emerald)";
+        verdict.textContent = "KESIMPULAN: Barang tiba sebelum tutup buku. Sah diakui pada tahun 2023!";
+        verdict.style.color = "var(--audit-emerald)";
+      } else {
+        const d = day - 31;
+        lblDate.textContent = "0" + d + " JAN 2024";
+        lblDate.style.color = "var(--audit-crimson)";
+        verdict.textContent = "KESIMPULAN: Kendali belum beralih pada 31 Des 2023. Jurnal AJE-03a & AJE-03b wajib dibukukan!";
+        verdict.style.color = "var(--audit-crimson)";
+      }
+    }
+
+    // Bab 4: Bourdon Tube Materiality Gauge Engine
+    function toggleAjeApplication(isApproved) {
+      const needle = document.getElementById('ch4Needle');
+      const reading = document.getElementById('ch4GaugeReading');
+      const status = document.getElementById('ch4GaugeStatus');
+      const feed = document.getElementById('ch4AjeFeedback');
+
+      if (isApproved) {
+        needle.style.transform = "rotate(-45deg)";
+        reading.textContent = "TEKANAN: Rp 0,-";
+        reading.style.color = "var(--audit-emerald)";
+        status.textContent = "STATUS: ZONA HIJAU (WAJAR TANPA PENGECUALIAN)";
+        status.style.color = "var(--audit-emerald)";
+        feed.textContent = "Seluruh usulan AJE dibukukan klien: Salah saji moneter turun ke Rp 0, laporan keuangan wajar!";
+      } else {
+        needle.style.transform = "rotate(55deg)";
+        reading.textContent = "TEKANAN: Rp 900.000.000,-";
+        reading.style.color = "var(--audit-crimson)";
+        status.textContent = "STATUS: ZONA MERAH (TIDAK WAJAR)";
+        status.style.color = "var(--audit-crimson)";
+        feed.textContent = "Sebelum AJE diterapkan, total salah saji melampaui batas materialitas pelaksanaan.";
+      }
+      playPaperRuffleSound();
+    }
+
+    // Bab 5: Gamified Challenge Evaluation Engine
+    let challengeScore = 0;
+
+    function submitQuizAnswer(step, isCorrect, element) {
+      const container = element.parentElement;
+      const choices = container.querySelectorAll('.quiz-card-item');
+      choices.forEach(c => c.style.pointerEvents = 'none');
+
+      if (isCorrect) {
+        element.classList.add('correct');
+        challengeScore++;
+        document.getElementById('starScoreTracker').textContent = `BINTANG: ${challengeScore} / 3 ⭐`;
+      } else {
+        element.classList.add('incorrect');
+      }
+
+      setTimeout(() => {
+        if (step === 1) {
+          document.getElementById('qStep1').style.display = 'none';
+          document.getElementById('qStep2').style.display = 'block';
+        } else if (step === 2) {
+          document.getElementById('qStep2').style.display = 'none';
+          document.getElementById('qStep3').style.display = 'block';
+        } else if (step === 3) {
+          document.getElementById('qStep3').style.display = 'none';
+          document.getElementById('qFinalBox').style.display = 'block';
+        }
+        playPaperRuffleSound();
+      }, 550);
+    }
+
+    function restartChallenge() {
+      challengeScore = 0;
+      document.getElementById('starScoreTracker').textContent = "BINTANG: 0 / 3 ⭐";
+      document.getElementById('qStep1').style.display = 'block';
+      document.getElementById('qStep2').style.display = 'none';
+      document.getElementById('qStep3').style.display = 'none';
+      document.getElementById('qFinalBox').style.display = 'none';
+      displayChapter(4);
+    }
+
+    // Keyboard Arrow Controls
+    window.addEventListener('keydown', (evt) => {
+      if (evt.key === 'ArrowRight') nextPage();
+      if (evt.key === 'ArrowLeft') prevPage();
+    });
+
+    // Inisialisasi awal saat dokumen siap
+    window.addEventListener('DOMContentLoaded', () => {
+      displayChapter(0);
+    });
+  </script>
+</body>
+</html>
